@@ -51,6 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--root", default=".")
     r.add_argument("--exclude", action="append", default=None)
     r.add_argument("--heading", default=None, help="Section heading, or 'Parent > Child' breadcrumb")
+    r.add_argument("--format", choices=["text", "json"], default="text")
     r.add_argument("--verbose", action="store_true", help="Report skipped files and directories on stderr")
     r.add_argument("--max-file-bytes", type=int, default=MAX_FILE_BYTES, metavar="N", help=f"Maximum file size in bytes to index (default: {MAX_FILE_BYTES})")
     listing = sub.add_parser("list", help="List indexed documents and their headings")
@@ -111,11 +112,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "read":
         try:
-            text = index.read(args.path, args.heading)
+            if args.format == "json":
+                print(json.dumps(index.read_part(args.path, args.heading), indent=2))
+            else:
+                print(index.read(args.path, args.heading).rstrip("\n") + "\n", end="")
         except DocsError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
-        print(text.rstrip("\n") + "\n", end="")
         return 0
     if args.command == "search":
         if args.snippet_width <= 0:

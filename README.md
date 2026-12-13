@@ -70,6 +70,8 @@ More commands (`list`, `stats`, `read`, JSON output, filters, single-file roots,
 | --- | --- | --- |
 | `search_docs` | `query`, `top_k` (default 5), `path_glob`, `snippet_width` (default 240), `min_score` (optional positive score), `case_sensitive` (default false) | Total hit count and ranked sections: `path:start-end [Heading > Sub]`, score, snippet |
 | `read_doc` | `path`, optional `heading` | The whole doc, or one section by heading or `Parent > Child` breadcrumb |
+
+The same reads work from the terminal, and `mcp-server-docs-search read guides/rate-limits.md --format json` returns `{"path", "heading", "start_line", "end_line", "text"}` instead of plain text.
 | `list_docs` | optional `path_glob` | Every indexed doc and its section headings |
 | `index_stats` | None | JSON document, section and stored-section character counts for the current root/exclusions |
 

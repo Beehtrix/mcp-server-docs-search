@@ -802,6 +802,28 @@ class DocsIndex:
         scored.sort(key=lambda x: (-x[0], x[1].path, x[1].start_line))
         return scored[: max(1, top_k)], len(scored)
 
+    def read_part(self, rel: str, heading: str | None = None) -> dict[str, object]:
+        """Read a doc or one section with its line range, for `read --format json`."""
+        target = resolve_inside(self._base, rel)
+        if self._single_file and target != self.root:
+            raise DocsError(f"path is outside the selected docs file: {rel!r}")
+        if not target.is_file():
+            raise DocsError(f"no such doc: {rel!r}")
+        text = target.read_text(encoding="utf-8", errors="replace")
+        path = Path(rel).as_posix()
+        if not heading:
+            lines = text.splitlines()
+            return {"path": path, "heading": None, "start_line": 1,
+                    "end_line": len(lines), "text": text}
+        want = heading.strip().lower()
+        for sec in split_sections(path, text):
+            if sec.heading.lower() == want or sec.heading.lower().split(" > ")[-1] == want:
+                lines = text.splitlines()[sec.start_line - 1 : sec.end_line]
+                return {"path": path, "heading": sec.heading or None,
+                        "start_line": sec.start_line, "end_line": sec.end_line,
+                        "text": "\n".join(lines)}
+        raise DocsError(f"heading {heading!r} not found in {rel}")
+
     def read(self, rel: str, heading: str | None = None) -> str:
         target = resolve_inside(self._base, rel)
         if self._single_file and target != self.root:

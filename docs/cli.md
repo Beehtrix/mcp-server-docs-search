@@ -70,7 +70,7 @@ mcp-server-docs-search read guides/rate-limits.md --root ./docs
 mcp-server-docs-search read guides/rate-limits.md --root ./docs --heading "Retrying"
 ```
 
-`--heading` takes a section heading or a `Parent > Child` breadcrumb. A missing doc or heading prints `error: ...` and exits with code 2.
+`--heading` takes a section heading or a `Parent > Child` breadcrumb. Add `--format json` for `{"path", "heading", "start_line", "end_line", "text"}`, where `heading` is the breadcrumb or `null` for a whole doc. A missing doc or heading prints `error: ...` and exits with code 2.
 
 `--root` also accepts one supported documentation file (`.md`, `.mdx`,
 `.markdown`, `.rst`, or `.txt`). Only that file is indexed; result paths and
