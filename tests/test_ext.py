@@ -68,3 +68,15 @@ def test_cli_serve_parses_repeatable_ext() -> None:
 def test_invalid_empty_extension_raises(tmp_path: Path) -> None:
     with pytest.raises(DocsError):
         DocsIndex(tmp_path, extensions=["."])
+
+
+def test_cli_read_supports_repeatable_ext(tmp_path: Path, capsys) -> None:
+    (tmp_path / "manual.adoc").write_text("# Manual\n\nAsciiDoc notes.\n", encoding="utf-8")
+
+    assert main(["read", "manual.adoc", "--root", str(tmp_path), "--ext", ".adoc"]) == 0
+    assert "AsciiDoc notes." in capsys.readouterr().out
+
+
+def test_cli_read_parses_repeatable_ext() -> None:
+    args = build_parser().parse_args(["read", "manual.adoc", "--ext", ".adoc", "--ext", "md"])
+    assert args.ext == [".adoc", "md"]

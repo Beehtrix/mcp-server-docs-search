@@ -70,7 +70,7 @@ mcp-server-docs-search read guides/rate-limits.md --root ./docs
 mcp-server-docs-search read guides/rate-limits.md --root ./docs --heading "Retrying"
 ```
 
-`--heading` takes a section heading or a `Parent > Child` breadcrumb. A missing doc or heading prints `error: ...` and exits with code 2.
+`--heading` takes a section heading or a `Parent > Child` breadcrumb. A missing doc or heading prints `error: ...` and exits with code 2. `read` also takes the repeatable `--ext`, so a `search --ext .adoc` hit and `read manual.adoc --ext .adoc` build the same index.
 
 `--root` also accepts one supported documentation file (`.md`, `.mdx`,
 `.markdown`, `.rst`, or `.txt`). Only that file is indexed; result paths and
