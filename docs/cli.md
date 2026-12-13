@@ -17,6 +17,8 @@ Characters: 927
 ```
 
 Add `--format json` for `{"documents": 4, "sections": 14, "characters": 927}`.
+
+Add `--path-glob 'api/*'` to count one folder, with the same matcher `list` and `search` use. A glob that matches nothing prints zero counts and exits `0`, like an empty index.
 `--root` accepts a directory or one supported file; repeat `--exclude` as with
 search, and repeat `--ext` to include non-default extensions in the counts.
 Empty or fully excluded indexes succeed with zero counts. Each call

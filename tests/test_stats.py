@@ -66,3 +66,23 @@ def test_mcp_stats_tool_returns_current_snapshot(tmp_path):
     assert result['isError'] is False
     assert json.loads(result['content'][0]['text']) == {'documents': 1, 'sections': 1, 'characters': 5}
     assert 'index_stats' in {tool['name'] for tool in TOOLS}
+
+
+def test_stats_path_glob_limits_the_summary(tmp_path, capsys) -> None:
+    from docs_search.cli import main
+
+    (tmp_path / "guides").mkdir()
+    (tmp_path / "guides" / "setup.md").write_text("# Setup\n\nInstall the agent.\n", encoding="utf-8")
+    (tmp_path / "api.md").write_text("# API\n\nCall the endpoint.\n", encoding="utf-8")
+
+    assert main(["stats", "--root", str(tmp_path), "--path-glob", "guides/*", "--format", "json"]) == 0
+    assert json.loads(capsys.readouterr().out)["documents"] == 1
+
+
+def test_stats_path_glob_matching_nothing_is_empty(tmp_path, capsys) -> None:
+    from docs_search.cli import main
+
+    (tmp_path / "api.md").write_text("# API\n\nCall the endpoint.\n", encoding="utf-8")
+
+    assert main(["stats", "--root", str(tmp_path), "--path-glob", "guides/*", "--format", "json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"documents": 0, "sections": 0, "characters": 0}

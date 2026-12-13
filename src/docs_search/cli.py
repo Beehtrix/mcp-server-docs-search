@@ -65,6 +65,7 @@ def build_parser() -> argparse.ArgumentParser:
     stats.add_argument("--root", default=".")
     stats.add_argument("--exclude", action="append", default=None)
     stats.add_argument("--ext", action="append", default=None, help="File extension to index, e.g. .adoc (repeatable)")
+    stats.add_argument("--path-glob", default=None, help="Only count documents matching this glob, e.g. 'guides/*' (default: count everything)")
     stats.add_argument("--format", choices=["text", "json"], default="text")
     stats.add_argument("--max-file-bytes", type=int, default=MAX_FILE_BYTES, metavar="N", help=f"Maximum file size in bytes to index (default: {MAX_FILE_BYTES})")
     return p
@@ -89,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     if args.command == "stats":
-        stats = index.stats()
+        stats = index.stats(getattr(args, "path_glob", None))
         if args.format == "json":
             print(json.dumps(stats, indent=2))
         else:

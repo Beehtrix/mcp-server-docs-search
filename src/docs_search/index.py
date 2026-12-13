@@ -737,13 +737,21 @@ class DocsIndex:
     def doc_paths(self) -> list[str]:
         return [rel for rel, _, _ in self._signature]
 
-    def stats(self) -> dict[str, int]:
-        """Summarize the current index; characters count stored section text."""
+    def stats(self, path_glob: str | None = None) -> dict[str, int]:
+        """Summarize the current index; characters count stored section text.
+
+        A path_glob narrows the summary the way list_docs and search do, with
+        the same matcher, so `stats --path-glob 'api/*'` counts one folder.
+        """
         self.refresh()
+        documents = [path for path in self.doc_paths
+                     if not path_glob or fnmatch.fnmatch(path, path_glob)]
+        sections = [section for section in self.sections
+                    if not path_glob or fnmatch.fnmatch(section.path, path_glob)]
         return {
-            "documents": len(self.doc_paths),
-            "sections": len(self.sections),
-            "characters": sum(len(section.text) for section in self.sections),
+            "documents": len(documents),
+            "sections": len(sections),
+            "characters": sum(len(section.text) for section in sections),
         }
 
     def list_docs(self, path_glob: str | None = None) -> dict[str, list[str]]:
